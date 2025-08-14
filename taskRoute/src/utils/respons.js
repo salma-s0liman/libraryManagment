@@ -1,0 +1,20 @@
+
+
+export const asyncHandler = (fn) => {
+    return async (req, res, next) => {
+        await fn(req, res, next).catch(error => {
+            return next(error, { cause: 500 })
+        })
+    }
+}
+
+export const successResponse = ({ res, message = "done", status = 200, data = {} } = {}) => {
+    return res.status(status).json({ message, data })
+}
+
+export const globalErrorHandling = (error, req, res, next) => {
+    return res.status(error.cause || 400).json({
+        massage: error.message,
+        stack: error.stack
+    })
+}
